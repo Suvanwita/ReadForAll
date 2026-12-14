@@ -1,0 +1,58 @@
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/opendyslexic/400.css';
+@import '@fontsource/opendyslexic/700.css';
+@import 'tailwindcss';
+@import '../styles/tokens.css';
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--rfa-ui-bg);
+    color: var(--rfa-ui-text);
+    font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    width: 396px;
+    min-width: 320px;
+    max-width: 100vw;
+  }
+}
+
+/* Accessible, friendly range slider styling */
+input[type='range'].rfa-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #d7e0dd;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].rfa-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #176068;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+input[type='range'].rfa-range::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  background: #124d54;
+}
+
+input[type='range'].rfa-range:focus-visible {
+  outline: 2px solid #176068;
+  outline-offset: 4px;
+}
