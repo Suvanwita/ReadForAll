@@ -1,3 +1,4 @@
+import { getFeatureConfig, getRegisteredFeatures } from '../features/registry';
 import { DEFAULT_SETTINGS } from '../settings/defaults';
 import {
   loadSettings,
@@ -5,10 +6,15 @@ import {
   subscribeToSettingsChanges,
 } from '../settings/settings';
 import { SpeechEngine } from '../speech/speech-engine';
+import type { ExtractedArticle } from '../types/reader';
 import type { ActionResponse, ExtensionMessage, PageStatusResponse } from '../types/messages';
 import type { ReadForAllSettings } from '../types/settings';
 import { getSelectedPageText } from '../utils/dom';
-import { extractReadableText, ReaderModeController } from './reader-mode';
+import {
+  extractArticleFromDocument,
+  extractReadableText,
+  ReaderModeController,
+} from './reader-mode';
 import { ReadingRulerController } from './reading-ruler';
 import { TypographyEngine } from './typography';
 
@@ -32,6 +38,8 @@ function initReadForAllContent(): void {
     currentSettings.speech.rate,
   );
 
+  const registeredFeatures = getRegisteredFeatures();
+
   const applyAll = (next: ReadForAllSettings): void => {
     currentSettings = next;
     typography.apply(next);
@@ -41,6 +49,30 @@ function initReadForAllContent(): void {
       rate: next.speech.rate,
     });
     readerMode.updateSettings(next);
+
+    let cachedArticle: ExtractedArticle | null | undefined;
+    const pageContext = {
+      settings: next,
+      getArticle: () => {
+        if (cachedArticle === undefined) {
+          cachedArticle = extractArticleFromDocument(
+            document,
+            window.location.href,
+          );
+        }
+        return cachedArticle;
+      },
+    };
+
+    for (const feature of registeredFeatures) {
+      const config = getFeatureConfig(next, feature);
+      const active = next.enabled && config.enabled;
+      if (feature.applyOnPage) {
+        feature.applyOnPage(active, config, pageContext);
+      } else if (!active && feature.cleanupOnPage) {
+        feature.cleanupOnPage();
+      }
+    }
   };
 
   const readerMode = new ReaderModeController(

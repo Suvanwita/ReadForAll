@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_SETTINGS } from '../settings/defaults';
 import { loadSettings, resetSettings, saveSettings } from '../settings/settings';
+import type { FeatureConfig } from '../types/features';
 import type { ActionResponse, PageStatusResponse } from '../types/messages';
 import type { SpeechStateSnapshot, SpeechVoiceInfo } from '../types/reader';
 import type { ReadForAllSettings, ReadingRulerSettings } from '../types/settings';
 import { sendMessageToActiveTab } from '../utils/messaging';
 import { AssistanceControls } from './components/AssistanceControls';
+import { FeaturePluginsSection } from './components/FeaturePluginsSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { LivePreview } from './components/LivePreview';
@@ -149,6 +151,26 @@ export const App: React.FC = () => {
         ...partial,
         ruler: { ...settings.ruler, ...(partial.ruler ?? {}) },
         speech: { ...settings.speech, ...(partial.speech ?? {}) },
+        features: { ...settings.features, ...(partial.features ?? {}) },
+      };
+      void commitSettings(next);
+    },
+    [commitSettings, settings],
+  );
+
+  const handleUpdateFeature = useCallback(
+    (featureId: string, partial: Partial<FeatureConfig>) => {
+      const currentFeature = settings.features?.[featureId] ?? { enabled: false };
+      const next: ReadForAllSettings = {
+        ...settings,
+        enabled: partial.enabled === true ? true : settings.enabled,
+        features: {
+          ...settings.features,
+          [featureId]: {
+            ...currentFeature,
+            ...partial,
+          },
+        },
       };
       void commitSettings(next);
     },
@@ -292,6 +314,11 @@ export const App: React.FC = () => {
         onStopSpeech={handleStopSpeech}
         onChangeVoice={handleChangeVoice}
         onChangeRate={handleChangeRate}
+      />
+
+      <FeaturePluginsSection
+        settings={settings}
+        onUpdateFeature={handleUpdateFeature}
       />
 
       <Footer justReset={justReset} onReset={handleReset} />

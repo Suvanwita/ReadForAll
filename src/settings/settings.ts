@@ -1,3 +1,5 @@
+import { getRegisteredFeatures } from '../features/registry';
+import type { FeatureConfig } from '../types/features';
 import {
   DEFAULT_SETTINGS,
   FONT_OPTIONS,
@@ -44,6 +46,33 @@ export function normalizeSettings(
 
   const rawRuler = input.ruler ?? ({} as Partial<ReadForAllSettings['ruler']>);
   const rawSpeech = input.speech ?? ({} as Partial<ReadForAllSettings['speech']>);
+  const rawFeatures =
+    input.features && typeof input.features === 'object'
+      ? input.features
+      : {};
+
+  const normalizedFeatures: Record<string, FeatureConfig> = {};
+  for (const [key, value] of Object.entries(rawFeatures)) {
+    if (value && typeof value === 'object') {
+      normalizedFeatures[key] = {
+        ...value,
+        enabled: typeof value.enabled === 'boolean' ? value.enabled : false,
+      };
+    }
+  }
+  for (const feature of getRegisteredFeatures()) {
+    const existing = rawFeatures[feature.id];
+    normalizedFeatures[feature.id] = feature.normalizeConfig
+      ? feature.normalizeConfig(existing)
+      : {
+          ...feature.defaultConfig,
+          ...(existing && typeof existing === 'object' ? existing : {}),
+          enabled:
+            typeof existing?.enabled === 'boolean'
+              ? existing.enabled
+              : feature.defaultConfig.enabled,
+        };
+  }
 
   return {
     enabled:
@@ -147,6 +176,7 @@ export function normalizeSettings(
         1,
       ),
     },
+    features: normalizedFeatures,
   };
 }
 

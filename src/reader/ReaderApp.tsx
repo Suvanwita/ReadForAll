@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -9,6 +9,7 @@ import {
   Square,
   Volume2,
 } from 'lucide-react';
+import { getFeatureConfig, getRegisteredFeatures } from '../features/registry';
 import {
   FONT_OPTIONS,
   SETTINGS_BOUNDS,
@@ -80,12 +81,15 @@ export const ReaderApp: React.FC<ReaderAppProps> = ({
     onUpdateSettings({ theme });
   };
 
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const registeredFeatures = getRegisteredFeatures();
   const isPlaying = speech.status === 'playing';
   const isPaused = speech.status === 'paused';
   const isSpeechUnsupported = speech.status === 'unsupported';
 
   return (
     <div
+      ref={scrollContainerRef}
       className="rfa-reader-backdrop"
       style={cssVars}
       role="dialog"
@@ -237,9 +241,37 @@ export const ReaderApp: React.FC<ReaderAppProps> = ({
             <span className="rfa-status-pill">TTS unavailable</span>
           )}
         </div>
+        {registeredFeatures.map((feature) => {
+          const config = getFeatureConfig(settings, feature);
+          if (!config.enabled || !feature.ReaderToolbarSlot) return null;
+          const Slot = feature.ReaderToolbarSlot;
+          return (
+            <Slot
+              key={feature.id}
+              config={config}
+              article={article}
+              settings={settings}
+              scrollContainerRef={scrollContainerRef}
+            />
+          );
+        })}
       </div>
 
       <main className="rfa-reader-container">
+        {registeredFeatures.map((feature) => {
+          const config = getFeatureConfig(settings, feature);
+          if (!config.enabled || !feature.ReaderHeaderSlot) return null;
+          const HeaderSlot = feature.ReaderHeaderSlot;
+          return (
+            <HeaderSlot
+              key={feature.id}
+              config={config}
+              article={article}
+              settings={settings}
+              scrollContainerRef={scrollContainerRef}
+            />
+          );
+        })}
         <ReaderArticle article={article} onClose={onClose} />
       </main>
     </div>

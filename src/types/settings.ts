@@ -1,3 +1,5 @@
+import type { FeatureConfig } from './features';
+
 /**
  * Supported accessible font families bundled or universally available.
  */
@@ -59,6 +61,8 @@ export interface ReadForAllSettings {
   ruler: ReadingRulerSettings;
   /** Text-to-speech preferences. */
   speech: SpeechSettings;
+  /** Per-feature plugin settings keyed by feature id. */
+  features: Record<string, FeatureConfig>;
 }
 
 /**

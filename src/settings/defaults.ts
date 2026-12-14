@@ -125,4 +125,5 @@ export const DEFAULT_SETTINGS: ReadForAllSettings = {
     voiceURI: '',
     rate: 1.0,
   },
+  features: {},
 };

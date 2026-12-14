@@ -241,6 +241,7 @@ export class ReaderModeController {
       ...partial,
       ruler: { ...this.settings.ruler, ...(partial.ruler ?? {}) },
       speech: { ...this.settings.speech, ...(partial.speech ?? {}) },
+      features: { ...this.settings.features, ...(partial.features ?? {}) },
     };
     this.settings = merged;
     this.onSettingsChanged(merged);
