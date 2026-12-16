@@ -59,9 +59,10 @@ describe('Settings management', () => {
     expect(loaded.fontSizePx).toBe(22);
     expect(loaded.theme).toBe('sepia');
 
+    const expectedDefaults = normalizeSettings(DEFAULT_SETTINGS);
     const reset = await resetSettings();
-    expect(reset).toEqual(DEFAULT_SETTINGS);
+    expect(reset).toEqual(expectedDefaults);
     const reloaded = await loadSettings();
-    expect(reloaded).toEqual(DEFAULT_SETTINGS);
+    expect(reloaded).toEqual(expectedDefaults);
   });
 });
