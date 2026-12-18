@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, SETTINGS_BOUNDS } from '../src/settings/defaults';
+import { getRegisteredFeatures } from '../src/features/registry';
 import {
   loadSettings,
   normalizeSettings,
@@ -59,9 +60,15 @@ describe('Settings management', () => {
     expect(loaded.fontSizePx).toBe(22);
     expect(loaded.theme).toBe('sepia');
 
+    const expectedDefaults = {
+      ...DEFAULT_SETTINGS,
+      features: Object.fromEntries(
+        getRegisteredFeatures().map((feature) => [feature.id, feature.defaultConfig]),
+      ),
+    };
     const reset = await resetSettings();
-    expect(reset).toEqual(DEFAULT_SETTINGS);
+    expect(reset).toEqual(expectedDefaults);
     const reloaded = await loadSettings();
-    expect(reloaded).toEqual(DEFAULT_SETTINGS);
+    expect(reloaded).toEqual(expectedDefaults);
   });
 });
