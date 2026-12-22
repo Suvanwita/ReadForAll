@@ -61,6 +61,7 @@ describe('Settings management', () => {
 
     const reset = await resetSettings();
     expect(reset).toEqual(normalizeSettings(DEFAULT_SETTINGS));
+
     const reloaded = await loadSettings();
     expect(reloaded).toEqual(normalizeSettings(DEFAULT_SETTINGS));
   });
