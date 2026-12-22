@@ -60,8 +60,9 @@ describe('Settings management', () => {
     expect(loaded.theme).toBe('sepia');
 
     const reset = await resetSettings();
-    expect(reset).toEqual(DEFAULT_SETTINGS);
+    expect(reset).toEqual(normalizeSettings(DEFAULT_SETTINGS));
+
     const reloaded = await loadSettings();
-    expect(reloaded).toEqual(DEFAULT_SETTINGS);
+    expect(reloaded).toEqual(normalizeSettings(DEFAULT_SETTINGS));
   });
 });
